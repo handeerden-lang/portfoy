@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BH&G — Portföy & Usta Listesi</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g1:#2E5E2E;--g2:#3B7A3B;--g3:#4A9B4A;--g4:#EAF3EA;--g5:#C8E6C8;
+  --cream:#F7F5F0;--dark:#1A2B1A;--gold:#B8960C;--border:#C8DCC8;
+  --muted:#5A7A5A;--red:#C41230;--white:#ffffff;
+}
+body{font-family:Georgia,'Times New Roman',serif;background:#F0EDE8;min-height:100vh;padding:20px}
+.app{max-width:900px;margin:0 auto;background:var(--cream);border-radius:14px;overflow:hidden;box-shadow:0 4px 32px rgba(26,43,26,0.13)}
+.top-bar{background:var(--g1);padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+.logo-area{display:flex;align-items:center;gap:12px}
+.logo-circle{width:40px;height:40px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-circle svg{width:22px;height:22px}
+.logo-text{color:white;font-size:14px;font-weight:700}
+.logo-sub{color:rgba(255,255,255,0.6);font-size:9px;letter-spacing:1.8px;text-transform:uppercase;font-family:'Helvetica Neue',sans-serif}
+.top-right{display:flex;align-items:center;gap:10px}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.8);font-size:11px;padding:7px 18px;border-radius:20px;font-family:'Helvetica Neue',sans-serif;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,0.2);transition:all 0.18s;-webkit-appearance:none;appearance:none;outline:none}
+.nav-tab:hover{background:rgba(255,255,255,0.22);color:white}
+.nav-tab.active{background:white;color:var(--g1);border-color:white}
+.edit-toggle{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:10px;color:rgba(255,255,255,0.7);font-family:'Helvetica Neue',sans-serif;font-weight:600;letter-spacing:0.3px;transition:all 0.18s;-webkit-appearance:none;appearance:none;outline:none}
+.edit-toggle:hover{background:rgba(255,255,255,0.18)}
+.edit-toggle.on{background:rgba(255,220,0,0.18);border-color:rgba(255,220,0,0.4);color:#FFE566}
+.page{display:none}.page.active{display:block}
+
+.profile-band{background:var(--dark);padding:26px 28px;display:flex;gap:22px;align-items:flex-start}
+.avatar-zone{flex-shrink:0;text-align:center}
+.avatar-box{width:84px;height:84px;border-radius:50%;background:var(--g5);border:3px solid var(--g3);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--g1);font-family:Georgia,serif;overflow:hidden}
+.avatar-box img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-box.editable{cursor:pointer}
+.edit-avatar-lbl{display:none;margin-top:6px;font-size:9px;color:rgba(255,255,255,0.38);font-family:'Helvetica Neue',sans-serif;cursor:pointer}
+.edit-mode .edit-avatar-lbl{display:block}
+.name-row{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.profile-name{font-size:21px;color:white;font-weight:700;font-family:Georgia,serif;outline:none}
+.profile-name[contenteditable=true]:focus{border-bottom:1px dashed rgba(255,255,255,0.3)}
+.badge-ymg{display:inline-block;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.85);font-size:9px;font-weight:700;padding:3px 10px;border-radius:12px;font-family:'Helvetica Neue',sans-serif;letter-spacing:1px;text-transform:uppercase;border:1px solid rgba(255,255,255,0.2)}
+.badge-bhg{display:inline-block;background:var(--g3);color:#EAF3EA;font-size:9px;font-weight:700;padding:3px 10px;border-radius:12px;font-family:'Helvetica Neue',sans-serif;letter-spacing:0.8px;text-transform:uppercase}
+.profile-title{font-size:12px;color:var(--g3);font-family:'Helvetica Neue',sans-serif;letter-spacing:0.4px;margin:4px 0 10px;outline:none}
+.profile-title[contenteditable=true]:focus{border-bottom:1px dashed var(--g3)}
+.profile-bio{font-size:13px;color:rgba(255,255,255,0.72);line-height:1.65;font-family:'Helvetica Neue',sans-serif;margin-bottom:14px;outline:none;min-height:40px}
+.profile-bio[contenteditable=true]:focus{border-bottom:1px dashed rgba(255,255,255,0.25)}
+.profile-stats{display:flex;gap:22px;margin-bottom:12px}
+.pstat-num{font-size:19px;font-weight:700;color:var(--g3);font-family:Georgia,serif;outline:none}
+.pstat-lbl{font-size:9px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;font-family:'Helvetica Neue',sans-serif}
+.pstat-div{width:1px;background:rgba(255,255,255,0.1);align-self:stretch}
+.contact-chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:5px 10px;font-size:11px;color:rgba(255,255,255,0.68);font-family:'Helvetica Neue',sans-serif;outline:none;min-width:60px}
+.chip svg{width:12px;height:12px;fill:var(--g3);flex-shrink:0}
+.chip[contenteditable=true]{cursor:text}
+.chip[contenteditable=true]:focus{border-color:var(--g3)}
+
+.ilan-sec-hdr{padding:18px 28px 10px;display:flex;align-items:center;justify-content:space-between}
+.sec-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--g2);font-family:'Helvetica Neue',sans-serif;font-weight:700}
+.sec-title{font-size:22px;color:var(--dark);font-family:Georgia,serif;font-weight:700}
+.btn-green{background:var(--g1);color:white;border:none;border-radius:7px;padding:8px 18px;font-size:11px;font-family:'Helvetica Neue',sans-serif;font-weight:700;cursor:pointer}
+.btn-green:hover{background:var(--g2)}
+.add-ilan-btn{display:none}.edit-mode .add-ilan-btn{display:inline-block}
+.add-usta-btn{display:none}.edit-mode .add-usta-btn{display:inline-block}
+
+.ilanlar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;padding:0 28px 28px}
+.ilan-card{background:white;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.ilan-foto{width:100%;height:165px;background:var(--g5);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.ilan-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.edit-mode .ilan-foto{cursor:pointer}
+.foto-ph{text-align:center}
+.foto-ph svg{display:block;margin:0 auto 6px}
+.foto-ph p{font-size:11px;color:var(--muted);font-family:'Helvetica Neue',sans-serif}
+.ilan-status{position:absolute;top:9px;left:9px;font-size:9px;font-weight:700;padding:3px 9px;border-radius:10px;font-family:'Helvetica Neue',sans-serif;letter-spacing:0.8px;text-transform:uppercase}
+.st-satilik{background:var(--g1);color:#EAF3EA}
+.st-kiralik{background:#B8960C;color:#FFF8E1}
+.st-satildi{background:#5A5A5A;color:#F0F0F0}
+.ilan-body{padding:13px 15px 0}
+.ilan-title-edit{font-size:14px;font-weight:700;color:var(--dark);font-family:Georgia,serif;width:100%;border:none;outline:none;background:transparent;margin-bottom:2px;cursor:default}
+.edit-mode .ilan-title-edit{cursor:text}
+.ilan-loc{font-size:11px;color:var(--muted);font-family:'Helvetica Neue',sans-serif;display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.ilan-loc svg{width:10px;height:10px;fill:var(--muted);flex-shrink:0}
+.ilan-loc input{border:none;outline:none;background:transparent;font-size:11px;color:var(--muted);font-family:'Helvetica Neue',sans-serif;width:100%;cursor:default}
+.edit-mode .ilan-loc input{cursor:text}
+.ilan-props{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.prop{background:var(--g4);border-radius:6px;padding:5px 8px}
+.prop-lbl{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-family:'Helvetica Neue',sans-serif;font-weight:700}
+.prop input{background:transparent;border:none;outline:none;font-size:12px;font-weight:700;color:var(--g1);font-family:'Helvetica Neue',sans-serif;width:100%;cursor:default}
+.edit-mode .prop input{cursor:text}
+.ilan-price input{background:transparent;border:none;outline:none;font-size:16px;font-weight:700;color:var(--g1);font-family:Georgia,serif;width:100%;margin-bottom:10px;cursor:default}
+.edit-mode .ilan-price input{cursor:text}
+.qr-row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);padding:10px 0 0}
+.qr-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-family:'Helvetica Neue',sans-serif;font-weight:700;margin-bottom:3px}
+.qr-url{font-size:10px;color:var(--g2);font-family:'Helvetica Neue',sans-serif;border:1px solid var(--border);border-radius:4px;padding:3px 6px;width:100%;background:var(--g4);outline:none;cursor:default;pointer-events:none}
+.edit-mode .qr-url{cursor:text;pointer-events:auto}
+.qr-url:focus{border-color:var(--g2)}
+.qr-hint{font-size:9px;color:var(--muted);font-family:'Helvetica Neue',sans-serif;margin-top:3px}
+.card-actions{display:flex;gap:6px;padding:10px 15px 13px}
+.btn-tour{flex:1;background:var(--g1);color:white;border:none;border-radius:5px;padding:7px;font-size:10px;font-family:'Helvetica Neue',sans-serif;font-weight:700;cursor:pointer}
+.btn-tour:hover{background:var(--g2)}
+.btn-del-card{display:none;background:transparent;border:1px solid var(--border);border-radius:5px;padding:7px 10px;font-size:10px;cursor:pointer;color:var(--red);font-family:'Helvetica Neue',sans-serif}
+.btn-del-card:hover{background:#FCEBEB;border-color:var(--red)}
+.edit-mode .btn-del-card{display:block}
+
+.usta-title-band{background:white;border-top:4px solid var(--g1);padding:20px 28px 14px}
+.stats-bar{background:var(--g4);padding:12px 28px;display:flex;gap:32px;border-bottom:1px solid var(--border)}
+.stat-num{font-size:20px;font-weight:700;color:var(--g1);font-family:Georgia,serif}
+.stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-family:'Helvetica Neue',sans-serif}
+.toolbar{background:white;padding:12px 28px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--border)}
+.toolbar input[type=text]{flex:1;border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:13px;font-family:'Helvetica Neue',sans-serif;color:var(--dark);background:var(--g4);outline:none}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--g2)}
+.toolbar select{border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:13px;font-family:'Helvetica Neue',sans-serif;color:var(--dark);background:var(--g4);outline:none;cursor:pointer}
+.list-container{background:white;padding:0 28px 20px}
+.list-header{display:grid;grid-template-columns:44px 1fr 130px 80px 140px 110px 60px;padding:10px 0 8px;border-bottom:2px solid var(--g1);margin-bottom:4px}
+.list-header span{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--g1);font-family:'Helvetica Neue',sans-serif}
+.usta-row{display:grid;grid-template-columns:44px 1fr 130px 80px 140px 110px 60px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);transition:background 0.1s}
+.usta-row:hover{background:var(--g4);margin:0 -28px;padding:10px 28px}
+.avatar-u{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'Helvetica Neue',sans-serif;background:var(--g5);color:var(--g1);border:1.5px solid var(--g3);flex-shrink:0}
+.u-name{font-size:14px;font-weight:700;color:var(--dark);font-family:Georgia,serif}
+.u-branch{display:inline-block;background:var(--g4);color:var(--g1);font-size:11px;font-weight:700;padding:3px 8px;border-radius:12px;font-family:'Helvetica Neue',sans-serif;border:1px solid var(--g5)}
+.u-deneyim{font-size:13px;color:var(--muted);font-family:'Helvetica Neue',sans-serif}
+.u-phone{font-size:12px;color:var(--g1);font-family:'Courier New',monospace;cursor:pointer;text-decoration:underline dotted var(--border);border-radius:4px;padding:2px 4px;transition:background 0.1s}
+.u-phone:hover{background:var(--g4)}
+.phone-popup{position:fixed;z-index:200;background:white;border:1px solid var(--border);border-radius:10px;box-shadow:0 4px 24px rgba(26,43,26,0.18);padding:14px 16px;min-width:200px;display:none}
+.phone-popup.open{display:block}
+.phone-popup-name{font-size:11px;color:var(--muted);font-family:'Helvetica Neue',sans-serif;margin-bottom:4px}
+.phone-popup-num{font-size:15px;font-weight:700;color:var(--dark);font-family:'Courier New',monospace;margin-bottom:12px}
+.phone-popup-btns{display:flex;gap:8px}
+.pp-btn{flex:1;border:none;border-radius:7px;padding:8px 0;font-size:12px;font-family:'Helvetica Neue',sans-serif;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.pp-call{background:var(--g1);color:white}
+.pp-call:hover{background:var(--g2)}
+.pp-save{background:var(--g4);color:var(--g1);border:1px solid var(--g5)}
+.pp-save:hover{background:var(--g5)}
+.pub-stars{display:flex;gap:3px;align-items:center}
+.pub-star{font-size:18px;line-height:1;cursor:pointer;transition:transform 0.12s,color 0.12s;color:#C8DCC8}
+.pub-star.on{color:#DAA520}
+.pub-star:hover{transform:scale(1.3);color:#DAA520}
+.pub-star-lbl{font-size:10px;color:var(--muted);margin-left:4px;font-family:'Helvetica Neue',sans-serif}
+.rate-notice{font-size:11px;color:var(--g2);font-family:'Helvetica Neue',sans-serif;padding:8px 28px;font-style:italic;border-bottom:1px solid var(--border);background:var(--g4)}
+.act-btns{display:flex;gap:6px}
+.btn-sm{display:none;background:transparent;border:1px solid var(--border);border-radius:5px;width:28px;height:28px;cursor:pointer;font-size:13px;align-items:center;justify-content:center;color:var(--muted)}
+.edit-mode .btn-sm{display:flex}
+.btn-sm:hover{border-color:var(--g2);color:var(--g1)}
+.btn-sm.del:hover{border-color:var(--red);color:var(--red);background:#FCEBEB}
+.empty-state{padding:32px;text-align:center;color:var(--muted);font-family:'Helvetica Neue',sans-serif;font-size:14px}
+
+.footer-bar{background:var(--dark);padding:13px 28px;display:flex;justify-content:space-between;align-items:center}
+.footer-l{color:rgba(255,255,255,0.38);font-size:10px;font-family:'Helvetica Neue',sans-serif}
+.footer-r{color:var(--g3);font-size:10px;font-family:Georgia,serif;font-weight:700}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,43,26,0.55);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:10px;padding:26px 30px;width:440px;border-top:5px solid var(--g1);max-height:90vh;overflow-y:auto}
+.modal h3{font-size:17px;font-family:Georgia,serif;color:var(--dark);margin-bottom:18px}
+.fg{margin-bottom:12px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-family:'Helvetica Neue',sans-serif;display:block;margin-bottom:4px}
+.fi{width:100%;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:13px;font-family:'Helvetica Neue',sans-serif;color:var(--dark);background:var(--g4);outline:none}
+.fi:focus{border-color:var(--g2)}
+.star-picker{display:flex;gap:6px;margin-top:4px}
+.sp{font-size:24px;cursor:pointer;color:#C8DCC8;line-height:1;transition:color 0.1s}
+.sp.lit{color:#DAA520}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.mbc{background:transparent;border:1px solid var(--border);border-radius:6px;padding:8px 16px;font-size:12px;cursor:pointer;color:var(--muted);font-family:'Helvetica Neue',sans-serif}
+.mbs{background:var(--g1);color:white;border:none;border-radius:6px;padding:8px 22px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Helvetica Neue',sans-serif}
+.mbs:hover{background:var(--g2)}
+.pw-modal{width:360px}
+.pw-err{color:var(--red);font-size:12px;font-family:'Helvetica Neue',sans-serif;margin-top:6px;display:none}
+.pw-hint{font-size:11px;color:var(--muted);font-family:'Helvetica Neue',sans-serif;margin-top:8px;line-height:1.5}
+#chpw-link{font-size:10px;color:rgba(255,220,0,0.7);font-family:'Helvetica Neue',sans-serif;cursor:pointer;margin-left:6px;text-decoration:underline}
+
+/* ===== MOBİL ===== */
+@media(max-width:600px){
+  body{padding:0}
+  .app{border-radius:0;box-shadow:none}
+
+  /* top bar */
+  .top-bar{padding:10px 14px;flex-wrap:wrap;gap:8px}
+  .logo-sub{display:none}
+  .logo-text{font-size:11px}
+  .top-right{gap:6px}
+  .nav-tab{font-size:10px;padding:6px 12px}
+  .edit-toggle{font-size:9px;padding:5px 9px}
+
+  /* profil */
+  .profile-band{padding:18px 16px;gap:14px;flex-wrap:wrap}
+  .avatar-box{width:68px;height:68px;font-size:22px}
+  .profile-name{font-size:17px}
+  .badge-ymg,.badge-bhg{font-size:8px;padding:2px 7px}
+  .profile-bio{font-size:12px}
+  .profile-stats{gap:14px}
+  .pstat-num{font-size:16px}
+  .contact-chips{gap:6px}
+  .chip{font-size:10px;padding:4px 8px}
+
+  /* ilanlar */
+  .ilan-sec-hdr{padding:14px 16px 8px}
+  .ilanlar-grid{grid-template-columns:1fr;gap:12px;padding:0 16px 20px}
+  .ilan-foto{height:200px}
+
+  /* usta toolbar */
+  .toolbar{padding:10px 16px;flex-wrap:wrap;gap:8px}
+  .toolbar input[type=text]{min-width:0;flex:1 1 100%}
+  .toolbar select{flex:1}
+  .add-usta-btn{width:100%;margin-top:2px}
+
+  /* usta title */
+  .usta-title-band{padding:16px 16px 10px}
+  .stats-bar{padding:10px 16px;gap:18px}
+  .stat-num{font-size:17px}
+  .rate-notice{padding:6px 16px;font-size:10px}
+
+  /* usta listesi — kart görünümüne geç */
+  .list-container{padding:0 16px 16px}
+  .list-header{display:none}
+  .usta-row{
+    display:flex;flex-direction:column;align-items:flex-start;
+    padding:14px 0;gap:6px;
+    border-bottom:1px solid var(--border);
+    margin:0;
+  }
+  .usta-row:hover{background:var(--g4);margin:0 -16px;padding:14px 16px}
+  .usta-row-top{display:flex;align-items:center;gap:10px;width:100%}
+  .usta-row-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .u-name{font-size:15px}
+  .u-deneyim{font-size:12px}
+  .u-phone{font-size:13px}
+  .pub-star{font-size:20px}
+  .act-btns{margin-top:2px}
+
+  /* modals */
+  .modal{width:94vw;padding:20px 18px}
+  .pw-modal{width:94vw}
+  .fg2{grid-template-columns:1fr}
+
+  /* footer */
+  .footer-bar{padding:10px 16px;flex-direction:column;gap:4px;text-align:center}
+
+  /* phone popup */
+  .phone-popup{left:50%!important;transform:translateX(-50%);width:88vw}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="top-bar">
+    <div class="logo-area">
+      <div class="logo-circle">
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 5L3 17h4v18h26V17h4L20 5z" fill="#2E5E2E"/>
+          <rect x="13" y="21" width="5" height="14" fill="white"/>
+          <rect x="22" y="17" width="5" height="18" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">Better Homes & Gardens Real Estate</div>
+        <div class="logo-sub">Portföy & İş Ortakları</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <button class="edit-toggle" id="edit-toggle">
+        <span id="lock-icon">🔒</span>
+        <span id="edit-toggle-lbl">Düzenle</span>
+      </button>
+      <div class="nav-tabs">
+        <button class="nav-tab active" id="tab-ilanlar">İlanlarım</button>
+        <button class="nav-tab" id="tab-ustalar">Usta Listesi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- İLANLAR -->
+  <div id="page-ilanlar" class="page active">
+    <div class="profile-band">
+      <div class="avatar-zone">
+        <div class="avatar-box" id="avatar-box" onclick="editAvatarClick()"><span id="avatar-initials">AD</span></div>
+        <label class="edit-avatar-lbl" for="avatar-upload">fotoğraf ekle</label>
+        <input type="file" id="avatar-upload" accept="image/*" style="display:none" onchange="loadAvatar(event)">
+      </div>
+      <div style="flex:1">
+        <div class="name-row">
+          <div class="profile-name" id="p-name" contenteditable="false">Ad Soyad</div>
+          <span class="badge-ymg">YMG Ofis</span>
+          <span class="badge-bhg">BH&G Agent</span>
+        </div>
+        <div class="profile-title" id="p-title" contenteditable="false">Gayrimenkul Danışmanı · Bölge: Karşıyaka, İzmir</div>
+        <div class="profile-bio" id="p-bio" contenteditable="false">Hakkımda kısa biyografinizi buraya yazabilirsiniz. Kaç yıldır sektördeyseniz, hangi bölgelerde uzmanlaştığınızı ve müşterilerinize nasıl değer kattığınızı anlatın.</div>
+        <div class="profile-stats">
+          <div><div class="pstat-num" id="ps-ilan">0</div><div class="pstat-lbl">Aktif İlan</div></div>
+          <div class="pstat-div"></div>
+          <div><div class="pstat-num" id="p-deneyim" contenteditable="false">7+</div><div class="pstat-lbl">Yıl Deneyim</div></div>
+          <div class="pstat-div"></div>
+          <div><div class="pstat-num" id="p-satis" contenteditable="false">120+</div><div class="pstat-lbl">Satış</div></div>
+        </div>
+        <div class="contact-chips" style="margin-top:12px">
+          <div class="chip">
+            <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+            <span id="chip-tel" contenteditable="false">0532 000 00 00</span>
+          </div>
+          <div class="chip">
+            <svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:var(--g3)"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            <span id="chip-ig" contenteditable="false">@instagram</span>
+          </div>
+          <div class="chip">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            <span id="chip-mail" contenteditable="false">email@bhgrealestate.com</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ilan-sec-hdr">
+      <div><div class="sec-lbl">Portföy</div><div class="sec-title">İlanlarım</div></div>
+      <button class="btn-green add-ilan-btn" onclick="openIlanModal()">+ Yeni İlan</button>
+    </div>
+    <div class="ilanlar-grid" id="ilanlar-grid"></div>
+  </div>
+
+  <!-- USTA LİSTESİ -->
+  <div id="page-ustalar" class="page">
+    <div class="usta-title-band">
+      <div class="sec-lbl">İş Ortakları</div>
+      <div class="sec-title">Güvendiğim Ustalar</div>
+      <div style="font-size:12px;color:var(--muted);font-family:'Helvetica Neue',sans-serif;margin-top:3px">Bölgemde çalıştığım ve önerdiğim iş ortakları</div>
+    </div>
+    <div class="stats-bar">
+      <div><div class="stat-num" id="u-total">0</div><div class="stat-lbl">Toplam Usta</div></div>
+      <div><div class="stat-num" id="u-avg">—</div><div class="stat-lbl">Ort. Puan</div></div>
+      <div><div class="stat-num" id="u-branch">0</div><div class="stat-lbl">Branş Sayısı</div></div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="u-search" placeholder="İsim, branş veya telefon ara..." oninput="renderUstalar()">
+      <select id="u-filter-branch" onchange="renderUstalar()"><option value="">Tüm Branşlar</option></select>
+      <select id="u-filter-stars" onchange="renderUstalar()">
+        <option value="">Tüm Puanlar</option>
+        <option value="5">5 Yıldız</option>
+        <option value="4">4+ Yıldız</option>
+        <option value="3">3+ Yıldız</option>
+      </select>
+      <button class="btn-green add-usta-btn" onclick="openUstaModal()">+ Usta Ekle</button>
+    </div>
+    <div class="rate-notice">★ Yıldızlara tıklayarak ustayı değerlendirebilirsiniz — puanlar kaydedilir</div>
+    <div class="list-container">
+      <div class="list-header">
+        <span></span><span>Ad Soyad</span><span>Branş</span><span>Deneyim</span><span>Telefon</span><span>Puan Ver</span><span>İşlem</span>
+      </div>
+      <div id="usta-list"></div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="footer-l">© 2024 · Kişisel portföy ve iş ortakları defteri</div>
+    <div class="footer-r">Better Homes & Gardens Real Estate</div>
+  </div>
+</div>
+
+<!-- ŞİFRE GİRİŞ -->
+<div class="modal-overlay" id="pw-modal-overlay">
+  <div class="modal pw-modal">
+    <h3>Düzenleme Modu</h3>
+    <div class="fg">
+      <label class="fl">Şifrenizi girin</label>
+      <input class="fi" type="password" id="pw-input" placeholder="••••••" onkeydown="if(event.key==='Enter')checkPw()">
+      <div class="pw-err" id="pw-err">Hatalı şifre. Tekrar deneyin.</div>
+      <div class="pw-hint">Varsayılan şifre: <strong>ymg2024</strong><br>Giriş yaptıktan sonra şifrenizi değiştirebilirsiniz.</div>
+    </div>
+    <div class="modal-btns">
+      <button class="mbc" onclick="closePwModal()">İptal</button>
+      <button class="mbs" onclick="checkPw()">Giriş Yap</button>
+    </div>
+  </div>
+</div>
+
+<!-- ŞİFRE DEĞİŞTİR -->
+<div class="modal-overlay" id="chpw-modal-overlay">
+  <div class="modal pw-modal">
+    <h3>Şifre Değiştir</h3>
+    <div class="fg"><label class="fl">Yeni Şifre</label><input class="fi" type="password" id="newpw1" placeholder="Yeni şifre"></div>
+    <div class="fg"><label class="fl">Tekrar Girin</label><input class="fi" type="password" id="newpw2" placeholder="Şifreyi tekrar girin"></div>
+    <div class="pw-err" id="chpw-err">Şifreler eşleşmiyor veya boş.</div>
+    <div class="modal-btns">
+      <button class="mbc" onclick="document.getElementById('chpw-modal-overlay').classList.remove('open')">İptal</button>
+      <button class="mbs" onclick="changePassword()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- İLAN MODAL -->
+<div class="modal-overlay" id="ilan-modal">
+  <div class="modal">
+    <h3 id="ilan-modal-title">Yeni İlan Ekle</h3>
+    <div class="fg"><label class="fl">İlan Başlığı</label><input class="fi" id="im-baslik" placeholder="Deniz Manzaralı 3+1 Daire"></div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Bölge / Semt</label><input class="fi" id="im-bolge" placeholder="Karşıyaka, İzmir"></div>
+      <div class="fg"><label class="fl">Fiyat</label><input class="fi" id="im-fiyat" placeholder="₺4.500.000"></div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Oda Sayısı</label><input class="fi" id="im-oda" placeholder="3+1"></div>
+      <div class="fg"><label class="fl">Metrekare</label><input class="fi" id="im-m2" placeholder="120 m²"></div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Bina Yaşı</label><input class="fi" id="im-yas" placeholder="5 Yaşında"></div>
+      <div class="fg"><label class="fl">Durum</label>
+        <select class="fi" id="im-durum">
+          <option value="satilik">Satılık</option>
+          <option value="kiralik">Kiralık</option>
+          <option value="satildi">Satıldı</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Video / Tur Linki (QR için)</label><input class="fi" id="im-url" placeholder="https://youtube.com/..."></div>
+    <div class="modal-btns">
+      <button class="mbc" onclick="closeIlanModal()">İptal</button>
+      <button class="mbs" onclick="saveIlan()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- USTA MODAL -->
+<div class="modal-overlay" id="usta-modal">
+  <div class="modal">
+    <h3 id="usta-modal-title">Yeni Usta Ekle</h3>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Ad</label><input class="fi" id="um-ad" placeholder="Ahmet"></div>
+      <div class="fg"><label class="fl">Soyad</label><input class="fi" id="um-soyad" placeholder="Yılmaz"></div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">Branş</label><input class="fi" id="um-brans" placeholder="Elektrik Ustası"></div>
+      <div class="fg"><label class="fl">Deneyim</label><input class="fi" id="um-deneyim" placeholder="8 Yıl"></div>
+    </div>
+    <div class="fg"><label class="fl">Telefon</label><input class="fi" id="um-tel" placeholder="0532 123 45 67"></div>
+    <div class="fg">
+      <label class="fl">Başlangıç Puanı</label>
+      <div class="star-picker">
+        <span class="sp" data-v="1" onclick="setStar(1)">★</span>
+        <span class="sp" data-v="2" onclick="setStar(2)">★</span>
+        <span class="sp" data-v="3" onclick="setStar(3)">★</span>
+        <span class="sp" data-v="4" onclick="setStar(4)">★</span>
+        <span class="sp" data-v="5" onclick="setStar(5)">★</span>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="mbc" onclick="closeUstaModal()">İptal</button>
+      <button class="mbs" onclick="saveUsta()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELEFON POPUP -->
+<div class="phone-popup" id="phone-popup">
+  <div class="phone-popup-name" id="pp-name"></div>
+  <div class="phone-popup-num" id="pp-num"></div>
+  <div class="phone-popup-btns">
+    <a class="pp-btn pp-call" id="pp-call-btn">📞 Ara</a>
+    <button class="pp-btn pp-save" onclick="saveContact()">💾 Kaydet</button>
+  </div>
+</div>
+
+<script>
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+let editMode=false;
+let ilanlar=load('bhg_ilanlar',[
+  {id:1,baslik:'Deniz Manzaralı 3+1 Daire',bolge:'Karşıyaka, İzmir',fiyat:'₺4.500.000',oda:'3+1',m2:'120 m²',yas:'5 Yıl',durum:'satilik',url:'',foto:null},
+  {id:2,baslik:'Bahçeli Villa',bolge:'Bornova, İzmir',fiyat:'₺12.000.000',oda:'4+2',m2:'280 m²',yas:'3 Yıl',durum:'satilik',url:'',foto:null},
+  {id:3,baslik:'Merkezi 2+1',bolge:'Alsancak, İzmir',fiyat:'₺18.000 / ay',oda:'2+1',m2:'80 m²',yas:'10 Yıl',durum:'kiralik',url:'',foto:null},
+]);
+let ustalar=load('bhg_ustalar',[
+  {id:1,ad:'Mehmet',soyad:'Karadeniz',brans:'Elektrik Ustası',deneyim:'15 Yıl',tel:'0532 123 45 67',puan:5},
+  {id:2,ad:'Hasan',soyad:'Şahin',brans:'Sıhhi Tesisat',deneyim:'12 Yıl',tel:'0533 987 65 43',puan:5},
+  {id:3,ad:'Ahmet',soyad:'Yıldız',brans:'Alçı & Boya',deneyim:'8 Yıl',tel:'0541 456 78 90',puan:4},
+  {id:4,ad:'Fatih',soyad:'Büyük',brans:'Beton Kesme',deneyim:'10 Yıl',tel:'0530 765 43 21',puan:5},
+  {id:5,ad:'Serkan',soyad:'Demir',brans:'Doğalgaz',deneyim:'6 Yıl',tel:'0545 321 09 87',puan:4},
+]);
+let ilanNextId=Math.max(0,...ilanlar.map(i=>i.id))+1;
+let ustaNextId=Math.max(0,...ustalar.map(u=>u.id))+1;
+let editingIlanId=null,editingUstaId=null,selectedStar=0;
+
+const EDITABLE_IDS=['p-name','p-title','p-bio','p-deneyim','p-satis','chip-tel','chip-ig','chip-mail'];
+
+function toggleEdit(){
+  if(editMode){setEditMode(false);}
+  else{
+    document.getElementById('pw-modal-overlay').classList.add('open');
+    setTimeout(()=>document.getElementById('pw-input').focus(),80);
+  }
+}
+function setEditMode(on){
+  editMode=on;
+  const app=document.getElementById('app');
+  const tog=document.getElementById('edit-toggle');
+  if(on){
+    app.classList.add('edit-mode');
+    tog.classList.add('on');
+    document.getElementById('lock-icon').textContent='🔓';
+    document.getElementById('edit-toggle-lbl').textContent='Kilitle';
+    EDITABLE_IDS.forEach(id=>{const e=document.getElementById(id);if(e)e.contentEditable='true';});
+    document.getElementById('avatar-box').classList.add('editable');
+    if(!document.getElementById('chpw-link')){
+      const lnk=document.createElement('span');
+      lnk.id='chpw-link';lnk.textContent='Şifre Değiştir';
+      lnk.onclick=()=>document.getElementById('chpw-modal-overlay').classList.add('open');
+      document.getElementById('edit-toggle').after(lnk);
+    }
+  } else {
+    app.classList.remove('edit-mode');
+    tog.classList.remove('on');
+    document.getElementById('lock-icon').textContent='🔒';
+    document.getElementById('edit-toggle-lbl').textContent='Düzenle';
+    EDITABLE_IDS.forEach(id=>{const e=document.getElementById(id);if(e)e.contentEditable='false';});
+    document.getElementById('avatar-box').classList.remove('editable');
+    const lnk=document.getElementById('chpw-link');if(lnk)lnk.remove();
+    saveProfile();
+    renderIlanlar();
+  }
+}
+function saveProfile(){
+  const p={};
+  EDITABLE_IDS.forEach(id=>{const e=document.getElementById(id);if(e)p[id]=e.textContent;});
+  save('bhg_profile',p);
+}
+function loadProfile(){
+  const p=load('bhg_profile',null);if(!p)return;
+  EDITABLE_IDS.forEach(id=>{const e=document.getElementById(id);if(e&&p[id])e.textContent=p[id];});
+}
+function getPassword(){return load('bhg_pw','ymg2024');}
+function checkPw(){
+  const v=document.getElementById('pw-input').value;
+  if(v===getPassword()){
+    document.getElementById('pw-err').style.display='none';
+    document.getElementById('pw-input').value='';
+    document.getElementById('pw-modal-overlay').classList.remove('open');
+    setEditMode(true);
+  } else {
+    document.getElementById('pw-err').style.display='block';
+  }
+}
+function closePwModal(){
+  document.getElementById('pw-modal-overlay').classList.remove('open');
+  document.getElementById('pw-input').value='';
+  document.getElementById('pw-err').style.display='none';
+}
+function changePassword(){
+  const p1=document.getElementById('newpw1').value;
+  const p2=document.getElementById('newpw2').value;
+  if(!p1||p1!==p2){document.getElementById('chpw-err').style.display='block';return;}
+  save('bhg_pw',p1);
+  document.getElementById('chpw-err').style.display='none';
+  document.getElementById('newpw1').value='';document.getElementById('newpw2').value='';
+  document.getElementById('chpw-modal-overlay').classList.remove('open');
+  alert('Şifre başarıyla güncellendi!');
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='ustalar')renderUstalar();
+  if(tab==='ilanlar')renderIlanlar();
+}
+
+function editAvatarClick(){if(editMode)document.getElementById('avatar-upload').click();}
+function loadAvatar(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{document.getElementById('avatar-box').innerHTML=`<img src="${ev.target.result}" alt="profil">`;save('bhg_avatar',ev.target.result);};
+  r.readAsDataURL(f);
+}
+
+function stCls(d){return d==='satilik'?'st-satilik':d==='kiralik'?'st-kiralik':'st-satildi';}
+function stTxt(d){return d==='satilik'?'Satılık':d==='kiralik'?'Kiralık':'Satıldı';}
+
+function renderIlanlar(){
+  const grid=document.getElementById('ilanlar-grid');
+  document.getElementById('ps-ilan').textContent=ilanlar.filter(i=>i.durum!=='satildi').length;
+  if(!ilanlar.length){grid.innerHTML='<div style="padding:32px;text-align:center;color:var(--muted);font-family:Helvetica Neue,sans-serif;grid-column:1/-1">Düzenleme modunda "+ Yeni İlan" ile ekleyin.</div>';return;}
+  const ro=editMode?'':'readonly';
+  grid.innerHTML=ilanlar.map(il=>`
+    <div class="ilan-card" id="card-${il.id}">
+      <div class="ilan-foto" onclick="${editMode?`document.getElementById('foto-${il.id}').click()`:''}">
+        ${il.foto?`<img src="${il.foto}" alt="ilan">`:`<div class="foto-ph"><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#C8E6C8"/><path d="M8 32l10-12 7 8 6-7 9 11H8z" fill="#4A9B4A" opacity=".7"/><circle cx="28" cy="14" r="4" fill="#4A9B4A" opacity=".5"/></svg><p>${editMode?'Fotoğraf ekle':'Fotoğraf yok'}</p></div>`}
+        <input type="file" id="foto-${il.id}" accept="image/*" style="display:none;position:absolute" onchange="loadFoto(event,${il.id})">
+        <div class="ilan-status ${stCls(il.durum)}">${stTxt(il.durum)}</div>
+      </div>
+      <div class="ilan-body">
+        <input class="ilan-title-edit" value="${il.baslik}" ${ro} onchange="updIlan(${il.id},'baslik',this.value)">
+        <div class="ilan-loc">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <input value="${il.bolge}" ${ro} onchange="updIlan(${il.id},'bolge',this.value)">
+        </div>
+        <div class="ilan-props">
+          <div class="prop"><div class="prop-lbl">Oda Sayısı</div><input value="${il.oda}" ${ro} onchange="updIlan(${il.id},'oda',this.value)"></div>
+          <div class="prop"><div class="prop-lbl">Metrekare</div><input value="${il.m2}" ${ro} onchange="updIlan(${il.id},'m2',this.value)"></div>
+          <div class="prop"><div class="prop-lbl">Bina Yaşı</div><input value="${il.yas}" ${ro} onchange="updIlan(${il.id},'yas',this.value)"></div>
+          <div class="prop"><div class="prop-lbl">Durum</div><input value="${stTxt(il.durum)}" readonly style="cursor:default"></div>
+        </div>
+        <div class="ilan-price"><input value="${il.fiyat}" ${ro} onchange="updIlan(${il.id},'fiyat',this.value)"></div>
+        <div class="qr-row">
+          <div id="qr-${il.id}" style="flex-shrink:0"></div>
+          <div style="flex:1">
+            <div class="qr-lbl">Video Tur QR</div>
+            <input class="qr-url" value="${il.url}" placeholder="https://youtube.com/..." ${ro} onchange="updQR(${il.id},this.value)">
+            <div class="qr-hint">${editMode?'Link girin → QR güncellenir':'QR kodu okutarak videoyu izleyin'}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="btn-tour" onclick="if('${il.url}')window.open('${il.url}','_blank');else alert('Video linki henüz eklenmedi.')">Video Turu Aç</button>
+        <button class="btn-del-card" onclick="delIlan(${il.id})">Sil</button>
+      </div>
+    </div>
+  `).join('');
+  ilanlar.forEach(il=>genQR(il.id,il.url));
+}
+
+function genQR(id,url){
+  const el=document.getElementById('qr-'+id);if(!el)return;el.innerHTML='';
+  const u=url&&url.startsWith('http')?url:'https://bhgrealestate.com/ilan/'+id;
+  try{new QRCode(el,{text:u,width:56,height:56,colorDark:'#2E5E2E',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}catch(e){}
+}
+function updIlan(id,f,v){const il=ilanlar.find(i=>i.id===id);if(il){il[f]=v;save('bhg_ilanlar',ilanlar);}}
+function updQR(id,url){updIlan(id,'url',url);genQR(id,url);}
+function loadFoto(e,id){
+  if(!editMode)return;const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{updIlan(id,'foto',ev.target.result);renderIlanlar();};r.readAsDataURL(f);
+}
+function delIlan(id){
+  if(!editMode)return;
+  if(confirm('Bu ilanı silmek istiyor musunuz?')){ilanlar=ilanlar.filter(i=>i.id!==id);save('bhg_ilanlar',ilanlar);renderIlanlar();}
+}
+function openIlanModal(id){
+  if(!editMode)return;editingIlanId=id||null;
+  document.getElementById('ilan-modal-title').textContent=id?'İlan Düzenle':'Yeni İlan Ekle';
+  if(id){const il=ilanlar.find(i=>i.id===id);document.getElementById('im-baslik').value=il.baslik;document.getElementById('im-bolge').value=il.bolge;document.getElementById('im-fiyat').value=il.fiyat;document.getElementById('im-oda').value=il.oda;document.getElementById('im-m2').value=il.m2;document.getElementById('im-yas').value=il.yas;document.getElementById('im-durum').value=il.durum;document.getElementById('im-url').value=il.url;}
+  else{['im-baslik','im-bolge','im-fiyat','im-oda','im-m2','im-yas','im-url'].forEach(i=>document.getElementById(i).value='');document.getElementById('im-durum').value='satilik';}
+  document.getElementById('ilan-modal').classList.add('open');
+}
+function closeIlanModal(){document.getElementById('ilan-modal').classList.remove('open');}
+function saveIlan(){
+  const baslik=document.getElementById('im-baslik').value.trim();if(!baslik){alert('İlan başlığı gerekli');return;}
+  const obj={baslik,bolge:document.getElementById('im-bolge').value||'İzmir',fiyat:document.getElementById('im-fiyat').value||'—',oda:document.getElementById('im-oda').value||'—',m2:document.getElementById('im-m2').value||'—',yas:document.getElementById('im-yas').value||'—',durum:document.getElementById('im-durum').value,url:document.getElementById('im-url').value};
+  if(editingIlanId){const il=ilanlar.find(i=>i.id===editingIlanId);Object.assign(il,obj);}
+  else{ilanlar.push({id:ilanNextId++,...obj,foto:null});}
+  save('bhg_ilanlar',ilanlar);closeIlanModal();renderIlanlar();
+}
+
+let ppUsta={};
+function showPhonePopup(e,id,name,tel){
+  e.stopPropagation();
+  ppUsta={id,name,tel};
+  const popup=document.getElementById('phone-popup');
+  document.getElementById('pp-name').textContent=name;
+  document.getElementById('pp-num').textContent=tel;
+  const clean=tel.replace(/\s/g,'');
+  document.getElementById('pp-call-btn').href='tel:'+clean;
+  const rect=e.target.getBoundingClientRect();
+  popup.style.top=(rect.bottom+window.scrollY+6)+'px';
+  popup.style.left=Math.min(rect.left+window.scrollX, window.innerWidth-220)+'px';
+  popup.classList.add('open');
+}
+function saveContact(){
+  const u=ppUsta;
+  const clean=u.tel.replace(/\s/g,'');
+  const vcard=`BEGIN:VCARD\nVERSION:3.0\nFN:${u.name}\nTEL;TYPE=CELL:${clean}\nORG:BH&G Usta Listesi\nEND:VCARD`;
+  const blob=new Blob([vcard],{type:'text/vcard'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=u.name.replace(/\s+/g,'_')+'.vcf';
+  a.click();
+  document.getElementById('phone-popup').classList.remove('open');
+}
+document.addEventListener('click',function(e){
+  const popup=document.getElementById('phone-popup');
+  if(popup.classList.contains('open')&&!popup.contains(e.target)){
+    popup.classList.remove('open');
+  }
+});
+
+function ini(a,s){return(a[0]||'')+(s[0]||'');}
+function pubStarsHtml(u){
+  let h='<div class="pub-stars">';
+  for(let i=1;i<=5;i++) h+=`<span class="pub-star${i<=u.puan?' on':''}" onclick="rateStar(${u.id},${i})">★</span>`;
+  return h+`<span class="pub-star-lbl">${u.puan.toFixed(1)}</span></div>`;
+}
+function rateStar(id,val){
+  const u=ustalar.find(x=>x.id===id);if(!u)return;u.puan=val;save('bhg_ustalar',ustalar);renderUstalar();
+}
+function renderUstalar(){
+  const q=document.getElementById('u-search').value.toLowerCase();
+  const fb=document.getElementById('u-filter-branch').value;
+  const fs=parseInt(document.getElementById('u-filter-stars').value)||0;
+  let filtered=ustalar.filter(u=>`${u.ad} ${u.soyad} ${u.brans} ${u.tel}`.toLowerCase().includes(q)&&(!fb||u.brans===fb)&&u.puan>=fs);
+  const el=document.getElementById('usta-list');
+  if(!filtered.length){el.innerHTML='<div class="empty-state">Sonuç bulunamadı.</div>';return;}
+  el.innerHTML=filtered.map(u=>`
+    <div class="usta-row">
+      <div class="usta-row-top">
+        <div class="avatar-u">${ini(u.ad,u.soyad)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="u-name">${u.ad} ${u.soyad}</div>
+          <span class="u-branch">${u.brans}</span>
+        </div>
+        <div class="act-btns">
+          <button class="btn-sm" onclick="openUstaModal(${u.id})">✎</button>
+          <button class="btn-sm del" onclick="delUsta(${u.id})">✕</button>
+        </div>
+      </div>
+      <div class="usta-row-meta">
+        <div class="u-deneyim">${u.deneyim}</div>
+        <div class="u-phone" onclick="showPhonePopup(event,${u.id},'${u.ad} ${u.soyad}','${u.tel}')">${u.tel}</div>
+      </div>
+      <div>${pubStarsHtml(u)}</div>
+    </div>
+  `).join('');
+  document.getElementById('u-total').textContent=ustalar.length;
+  const avg=ustalar.length?(ustalar.reduce((s,u)=>s+u.puan,0)/ustalar.length):0;
+  document.getElementById('u-avg').textContent=ustalar.length?avg.toFixed(1):'—';
+  document.getElementById('u-branch').textContent=new Set(ustalar.map(u=>u.brans)).size;
+  const sel=document.getElementById('u-filter-branch');const cur=sel.value;
+  const branches=[...new Set(ustalar.map(u=>u.brans))].sort();
+  sel.innerHTML='<option value="">Tüm Branşlar</option>'+branches.map(b=>`<option value="${b}"${b===cur?' selected':''}>${b}</option>`).join('');
+}
+function openUstaModal(id){
+  if(!editMode)return;editingUstaId=id||null;
+  document.getElementById('usta-modal-title').textContent=id?'Usta Düzenle':'Yeni Usta Ekle';
+  if(id){const u=ustalar.find(x=>x.id===id);document.getElementById('um-ad').value=u.ad;document.getElementById('um-soyad').value=u.soyad;document.getElementById('um-brans').value=u.brans;document.getElementById('um-deneyim').value=u.deneyim;document.getElementById('um-tel').value=u.tel;setStar(u.puan);}
+  else{['um-ad','um-soyad','um-brans','um-deneyim','um-tel'].forEach(i=>document.getElementById(i).value='');setStar(0);}
+  document.getElementById('usta-modal').classList.add('open');
+}
+function closeUstaModal(){document.getElementById('usta-modal').classList.remove('open');}
+function setStar(n){selectedStar=n;document.querySelectorAll('.sp').forEach(s=>s.classList.toggle('lit',parseInt(s.dataset.v)<=n));}
+function saveUsta(){
+  const ad=document.getElementById('um-ad').value.trim();const soyad=document.getElementById('um-soyad').value.trim();
+  const brans=document.getElementById('um-brans').value.trim();const tel=document.getElementById('um-tel').value.trim();
+  if(!ad||!soyad||!brans||!tel){alert('Ad, soyad, branş ve telefon zorunludur.');return;}
+  if(!selectedStar){alert('Lütfen bir puan seçin.');return;}
+  const obj={ad,soyad,brans,deneyim:document.getElementById('um-deneyim').value,tel,puan:selectedStar};
+  if(editingUstaId){const u=ustalar.find(x=>x.id===editingUstaId);Object.assign(u,obj);}
+  else{ustalar.push({id:ustaNextId++,...obj});}
+  save('bhg_ustalar',ustalar);closeUstaModal();renderUstalar();
+}
+function delUsta(id){
+  if(!editMode)return;
+  if(confirm('Listeden kaldırılsın mı?')){ustalar=ustalar.filter(u=>u.id!==id);save('bhg_ustalar',ustalar);renderUstalar();}
+}
+
+['pw-modal-overlay','chpw-modal-overlay','ilan-modal','usta-modal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+document.getElementById('tab-ilanlar').addEventListener('click',function(){switchTab('ilanlar');});
+document.getElementById('tab-ustalar').addEventListener('click',function(){switchTab('ustalar');});
+document.getElementById('edit-toggle').addEventListener('click',function(){toggleEdit();});
+
+const av=load('bhg_avatar',null);
+if(av){document.getElementById('avatar-box').innerHTML=`<img src="${av}" alt="profil">`;}
+loadProfile();
+renderIlanlar();
+</script>
+</body>
+</html>
